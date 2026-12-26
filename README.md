@@ -1,12 +1,24 @@
 # Project X
 
-A minimal TypeScript CLI that streams responses from OpenAI-compatible LLM providers (Groq and Gemini) with support for tool calling.
+A terminal-based coding agent inspired by Claude Code, built in TypeScript on top of OpenAI-compatible LLM providers (Groq and Gemini).
 
-## Features
+The goal is an agent that can inspect, edit, debug, and run commands inside your workspace directly from the command line using multi-step tool calling.
 
-- Streaming text output to the terminal
-- Provider switching via CLI flags (`groq`, `gemini`)
+## Current Status
+
+Working today:
+
+- Streaming responses from Groq and Gemini via a shared OpenAI-compatible provider layer
+- CLI flags for prompt, provider, and model selection
+- Tool-call streaming and argument parsing
 - Single-round tool execution with a workspace-scoped `read` file tool
+
+Planned:
+
+- Multi-turn agent loop and interactive session
+- Additional coding tools (write/edit files, list/search files, run shell commands and tests)
+- Debugging workflows (reading errors, tracing failures, proposing and applying fixes)
+- Safer error handling and tool-call confirmation controls
 
 ## Requirements
 
