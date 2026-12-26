@@ -1,4 +1,4 @@
-# Project X
+# Termix
 
 A terminal-based coding agent inspired by Claude Code, built in TypeScript on top of OpenAI-compatible LLM providers (Groq and Gemini).
 
