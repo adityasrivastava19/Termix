@@ -1,12 +1,13 @@
 export type usage = { input: number; output: number };
 export type stopreason = "stop" | "tool" | "length";
-export type usermessage = { role: "user"; content: String };
+export type usermessage = { role: "user"; content: string };
 export type textBlock = { type: "text"; text: string };
 export type toolBlock = { type: "tool"; id: string; name: string,arguments: Record<string, unknown> };
 export type contentBlock = textBlock | toolBlock;
 export type assistantmessage = {
     role: "assistant",
     content: string,
+    toolCall?:toolBlock[],
     usage: usage,
     stopReason: stopreason
 };
