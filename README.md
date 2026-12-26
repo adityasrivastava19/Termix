@@ -50,7 +50,12 @@ npm run build
 ## Usage
 
 ```bash
-node dist/main.js -p "your prompt here"
+cli.md -p "your prompt here" 
+
+or 
+
+cli.md -p "your prompt here" -r provider // if you wanna change or use other provider
+
 ```
 
 Options:
