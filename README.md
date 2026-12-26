@@ -38,6 +38,7 @@ Create a `.env` file in the project root:
 ```env
 groq=YOUR_GROQ_API_KEY
 gemini=YOUR_GEMINI_API_KEY
+You can have many more provider 
 ```
 
 Build the project:
