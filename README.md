@@ -54,7 +54,7 @@ cli.md -p "your prompt here"
 
 or 
 
-cli.md -p "your prompt here" -r provider // if you wanna change or use other provider
+cli.cmd -p "your prompt here" -r provider // if you wanna change or use other provider
 
 ```
 
@@ -67,9 +67,9 @@ Options:
 Examples:
 
 ```bash
-node dist/main.js -p "read package.json and list the scripts"
-node dist/main.js -r gemini -p "summarize src/main.ts"
-node dist/main.js -r groq --model qwen/qwen3.8-27b -p "hello"
+cli.cmd -p "read package.json and list the scripts"
+cli.cmd -r gemini -p "summarize src/main.ts"
+cli.cmd -r groq --model qwen/qwen3.8-27b -p "hello"
 ```
 
 Default models:
