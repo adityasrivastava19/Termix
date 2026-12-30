@@ -1,4 +1,4 @@
-# Project X
+# Termix
 
 A terminal-based coding agent inspired by Claude Code, built in TypeScript on top of OpenAI-compatible LLM providers (Groq and Gemini).
 
@@ -38,6 +38,7 @@ Create a `.env` file in the project root:
 ```env
 groq=YOUR_GROQ_API_KEY
 gemini=YOUR_GEMINI_API_KEY
+You can have many more provider 
 ```
 
 Build the project:
@@ -49,7 +50,12 @@ npm run build
 ## Usage
 
 ```bash
-node dist/main.js -p "your prompt here"
+cli.md -p "your prompt here" 
+
+or 
+
+cli.cmd -p "your prompt here" -r provider // if you wanna change or use other provider
+
 ```
 
 Options:
@@ -61,9 +67,9 @@ Options:
 Examples:
 
 ```bash
-node dist/main.js -p "read package.json and list the scripts"
-node dist/main.js -r gemini -p "summarize src/main.ts"
-node dist/main.js -r groq --model qwen/qwen3.8-27b -p "hello"
+cli.cmd -p "read package.json and list the scripts"
+cli.cmd -r gemini -p "summarize src/main.ts"
+cli.cmd -r groq --model qwen/qwen3.8-27b -p "hello"
 ```
 
 Default models:
