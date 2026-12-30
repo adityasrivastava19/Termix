@@ -1,5 +1,5 @@
 
-import type { tool } from "../types/type.js";
+import  type { tool } from "../../types/type.js";
 import { readFile } from "node:fs/promises";
 import { resolve, relative, isAbsolute, sep } from "node:path";
 

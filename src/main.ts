@@ -5,9 +5,10 @@ config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true }
 import { parseArgs } from 'node:util';
 import { getPrompt } from './cli.js';
 import { getProvider } from "./provider/layer.js";
-import type { assistantmessage, message } from "./types/type.js";
-import { readTool } from "./tools/readTool.js";
-const tools=[readTool];
+import type { message } from "./types/type.js";
+import { agentRun } from "./agent/agent.js";
+import { tools } from "./tools/index.js";
+
 const { values } = parseArgs({
   options: {
     prompt: {
@@ -19,45 +20,36 @@ const { values } = parseArgs({
       short: 'r',
       default: 'groq',
     },
-    model:{type:"string"}
+    model: { type: "string" }
   },
 });
+
 const userPrompt = values.prompt ?? (await getPrompt());
 
-  if (!values.prompt) {
-    console.error('Error: Prompt cannot be empty.');
-    process.exit(1);
-  }
-  const Provider=getProvider(values.provider);
-  const model=values.model??Provider.defaultModel;
-  const messages:message[]=[{role:"user",content:values.prompt}];
+if (!userPrompt?.trim()) {
+  console.error('Error: Prompt cannot be empty.');
+  process.exit(1);
+}
 
-async function callModel() :Promise<assistantmessage>{
-  // Use the -p flag if provided, otherwise ask via readline
-  
-  for await(const event of Provider.stream({message:messages,model,tools}))
-  {
-    if(event.type==="text_delta")
-    {
+const Provider = getProvider(values.provider);
+const model = values.model ?? Provider.defaultModel;
+const messages: message[] = [{ role: "user", content: userPrompt }];
+
+await agentRun({
+  provider: Provider,
+  model,
+  tools,
+  messages,
+  onEvent(event) {
+    if (event.type === "text") {
       process.stdout.write(event.delta);
-    }
-    else if (event.type==="done"){
-      const {usage,stopReason}=event.message;
+    } else if (event.type === "tool_start") {
+      console.log(`\n-> ${event.call.name}(${JSON.stringify(event.call.arguments)})`);
+    } else if (event.type === "tool_end" && event.isError) {
+      console.error(`   error: ${event.result}`);
+    } else if (event.type === "turn_end") {
+      const { usage, stopReason } = event.message;
       console.log(`\n\n ... ${Provider.name}..... ${model}..... ${usage.input}..... ${usage.output}.... ${stopReason}`);
-      return event.message;
     }
-  }
-  throw new Error("stream ended without done ");
-}
-const fisrt =await callModel();
-messages.push(fisrt);
-if(fisrt.stopReason==="tool"){
-  for(const block of fisrt.toolCall??[])
-  {
-    console.log(`-> ${block.name}(${JSON.stringify(block.arguments)})`);
-    const result=await readTool.execute(block.arguments);
-    messages.push({role:"toolResult",toolId:block.id,toolName:block.name,content:result,iserror:false});
-  }
-  // round 2: the model sees the tool result and answers
-  messages.push(await callModel());
-}
+  },
+});
