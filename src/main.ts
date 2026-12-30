@@ -47,9 +47,6 @@ await agentRun({
       console.log(`\n-> ${event.call.name}(${JSON.stringify(event.call.arguments)})`);
     } else if (event.type === "tool_end" && event.isError) {
       console.error(`   error: ${event.result}`);
-    } else if (event.type === "turn_end") {
-      const { usage, stopReason } = event.message;
-      console.log(`\n\n ... ${Provider.name}..... ${model}..... ${usage.input}..... ${usage.output}.... ${stopReason}`);
     }
   },
 });

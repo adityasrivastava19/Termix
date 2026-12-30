@@ -14,6 +14,38 @@ export type agentOption ={
     maxTurn?:number,
     onEvent:(event:agentEvent)=>void
 }
+const MAX_INPUT_TOKENS = 7000;
+
+function trimContext(messages: message[], maxTokens = MAX_INPUT_TOKENS): void {
+    const estimateTokens = () =>
+        messages.reduce((sum, m) => sum + Math.ceil(m.content.length / 4), 0);
+
+    // Drop oldest exchanges after messages[0] while keeping assistant+toolResult pairs intact
+    while (messages.length > 3) {
+        const next = messages[1];
+        if (!next) break;
+        if (next.role === "assistant") {
+            let end = 2;
+            while (end < messages.length && messages[end]?.role === "toolResult") end++;
+            if (end >= messages.length) break; // keep the active latest turn
+            messages.splice(1, end - 1);
+        } else {
+            messages.splice(1, 1);
+        }
+        if (estimateTokens() <= maxTokens * 0.7) break;
+    }
+
+    // Fallback: if remaining messages are still over budget, truncate large tool outputs
+    if (estimateTokens() > maxTokens) {
+        const maxToolChars = Math.floor((maxTokens * 4) / 2);
+        for (const m of messages) {
+            if (m.role === "toolResult" && m.content.length > maxToolChars) {
+                m.content = m.content.slice(0, maxToolChars) + "\n...[truncated to fit context]";
+            }
+        }
+    }
+}
+
 export async function agentRun(args:agentOption):Promise<void>
 {
     const {provider,model,system,tools,messages,maxTurn,onEvent}=args;
@@ -68,6 +100,7 @@ export async function agentRun(args:agentOption):Promise<void>
                     iserror:isError,
                 });
             }
+            if (assistant.usage.input > MAX_INPUT_TOKENS) trimContext(messages);
     }
     throw new Error("MAX TURN REACHED ");
 }

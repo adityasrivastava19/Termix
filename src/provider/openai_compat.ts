@@ -43,13 +43,13 @@ export function createOpenAi(
             const chat = toOpenAi(message);
             const toolDefs: openAI.Chat.ChatCompletionTool[] | undefined = tools?.length
                 ? tools.map((t) => ({
-                      type: "function",
-                      function: {
-                          name: t.name,
-                          description: t.description,
-                          parameters: t.parameters,
-                      },
-                  }))
+                    type: "function",
+                    function: {
+                        name: t.name,
+                        description: t.description,
+                        parameters: t.parameters,
+                    },
+                }))
                 : undefined;
 
             const stream = await client.chat.completions.create({
